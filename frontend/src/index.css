@@ -1,0 +1,51 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+/**
+ * Tokens de design PlantSafe.
+ * Utilisables directement comme classes Tailwind : bg-forest-700, text-lime-400,
+ * font-display, border-line, etc.
+ */
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", ui-serif, serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+
+  --color-forest-950: #0f1f16;
+  --color-forest-900: #16301f;
+  --color-forest-700: #1f3d2b;
+  --color-moss-600: #3c6146;
+  --color-moss-500: #4a7856;
+  --color-lime-400: #8fbf3f;
+  --color-lime-300: #aad066;
+  --color-sage-50: #f3f6ef;
+  --color-parchment-100: #edefe6;
+  --color-ink-900: #1c1b18;
+  --color-ink-600: #4b4a43;
+  --color-ink-400: #8b897d;
+  --color-coral-500: #d6604a;
+  --color-line: #dee3d6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-sage-50);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-moss-500);
+  outline-offset: 2px;
+}
