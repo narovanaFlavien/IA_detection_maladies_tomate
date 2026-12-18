@@ -8,7 +8,7 @@ def make_image_bytes(fmt: str = "PNG") -> bytes:
     Image.new("RGB", (32, 32), (0, 128, 0)).save(buffer, format=fmt)
     return buffer.getvalue()
 
-
+# Implementation of the test cases for the API endpoints
 def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
