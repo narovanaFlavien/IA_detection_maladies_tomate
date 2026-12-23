@@ -1,0 +1,23 @@
+artifact_path: /content/IA_detection_maladies_tomate/mlruns/1/models/m-4fe235eb8d984c0a848407705e4b9e32/artifacts
+flavors:
+  python_function:
+    config:
+      device: null
+    data: data
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pytorch
+    pickle_module_name: mlflow.pytorch.pickle_module
+    python_version: 3.13.18
+  pytorch:
+    code: null
+    model_data: data
+    pytorch_version: 2.14.1+cu130
+mlflow_version: 3.19.0
+model_id: m-4fe235eb8d984c0a848407705e4b9e32
+model_size_bytes: 16380847
+model_uuid: m-4fe235eb8d984c0a848407705e4b9e32
+prompts: null
+run_id: d9d49c08dbe64631a09e5555c4e5fa76
+utc_time_created: '2026-12-23 08:05:36.792026'

@@ -1,0 +1,9 @@
+                     precision    recall  f1-score   support
+
+Tomato_Early_Blight     0.9156    0.9592    0.9369       147
+     Tomato_Healthy     0.9911    0.9487    0.9694       117
+ Tomato_Late_Blight     0.9725    0.9620    0.9672       184
+
+           accuracy                         0.9576       448
+          macro avg     0.9597    0.9566    0.9578       448
+       weighted avg     0.9587    0.9576    0.9578       448
