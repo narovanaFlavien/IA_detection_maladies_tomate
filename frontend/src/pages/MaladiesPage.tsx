@@ -1,3 +1,4 @@
+// Dev1 (Marcellin360) : reprise et vérification — page Maladies
 export function MaladiesPage() {
   return (
     <div>
