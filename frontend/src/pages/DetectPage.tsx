@@ -1,3 +1,4 @@
+// Dev2 (Toussaint272) : reprise et vérification — page Détection
 import { useImageUpload } from "../hooks/useImageUpload";
 import { ImageDropzone } from "../components/detect/ImageDropzone";
 import { ImagePreview } from "../components/detect/ImagePreview";
