@@ -1,47 +1,109 @@
-# IA — Détection des maladies des plantes (tomate)
+# Détection des maladies de la tomate par intelligence artificielle
 
-Application **PlantSafe** : à partir d'une photo de feuille, le modèle de machine
-learning prédit la maladie de la plante concernée, avec un niveau de confiance.
+Application web permettant d'envoyer une photo d'une feuille de tomate afin d'obtenir une prédiction de la maladie détectée par un modèle de deep learning, accompagnée d'un score de confiance.
 
-## Architecture
+**Application en ligne :** https://ia-detection-maladies-tomate.onrender.com/
 
-- `frontend/` — React 19 + Vite + TypeScript + Tailwind CSS (port 5173)
-  - **Accueil** (`/`) : présentation du service et de l'analyse par photo
-  - **Détecter une maladie** (`/detecter`) : dépôt d'une image (JPEG/PNG/WEBP, 10 Mo max),
-    aperçu, puis appel à l'API `POST /api/predict`
-  - **Maladies** (`/maladies`) : page de liste des maladies (contenu en cours de détail)
-- `backend/` — API FastAPI (port 8000) : prédiction de maladie à partir d'une image
-- `models/` et `src/` — modèle entraîné (EfficientNet), scripts d'entraînement,
-  de préparation des données et d'évaluation
+## Pipeline
 
-## Lancer le frontend
+![pipiline](pipeline.png)
 
-```bash
-cd frontend
-npm install
-npm run dev```
+## Fonctionnalités
 
-Puis ouvrir http://localhost:5173/. L'API est appelée sur
-`http://localhost:8000` par défaut (configurable via `VITE_API_URL`).
+- Importer une image de feuille au format **JPG, PNG ou WEBP**.
+- Envoyer l'image à une API pour effectuer la prédiction.
+- Afficher la classe prédite et le niveau de confiance du modèle.
+- Gérer les erreurs liées aux fichiers invalides ou à l'indisponibilité de l'API.
 
-## Tests
 
-```bash
-cd frontend
-npm run build   # vérification TypeScript + build de production
-npm test        # tests unitaires Vitest (8 tests sur les formats d'image acceptés)
+## Technologies utilisées
+
+| Élément | Technologies | Rôle |
+|---|---|---|
+| Interface web | React, TypeScript, Vite, Tailwind CSS | Interface utilisateur |
+| API backend | Python, FastAPI | Réception des images et exposition de la prédiction |
+| Intelligence artificielle | PyTorch, TorchVision | Entraînement et exécution du modèle de classification |
+| Données | PlantVillage et jeux de données complémentaires | Images de feuilles saines et malades |
+| Environnement d'entraînement | Google Colab | Préparation des données et entraînement du modèle |
+| Versionnement des données et modèles | DVC, stockage distant Google Drive | Suivi des versions des fichiers volumineux |
+| Code source | Git, GitHub | Historique et collaboration |
+| CI/CD | GitHub Actions | Automatisation des vérifications et du processus de livraison |
+| Hébergement | Render | Mise en ligne de l'application et/ou de l'API |
+
+Les jeux de données complémentaires peuvent provenir de plateformes telles que **Hugging Face Datasets** ou **Mendeley Data**, selon les données effectivement retenues dans la version finale du dataset.
+
+## Entraînement du modèle avec Google Colab
+
+L'entraînement a été réalisé dans **Google Colab**, afin de bénéficier d'un environnement Python hébergé et d'un accélérateur GPU, sans dépendre des ressources matérielles de l'ordinateur local.
+
+Le processus général est le suivant :
+
+1. Récupération des données.
+2. Organisation des images par classes et séparation des données en ensembles d'entraînement, de validation et de test.
+3. Prétraitement des images (redimensionnement, conversion en tenseurs et normalisation). Des transformations peuvent également être appliquées pour diversifier les images d'entraînement.
+4. Entraînement du réseau de neurones avec PyTorch/TorchVision, en s'appuyant sur l'approche de **transfer learning**.
+5. Évaluation du modèle sur des données non utilisées pour l'apprentissage, à l'aide de métriques de classification.
+6. Sauvegarde du modèle entraîné et de ses informations nécessaires à l'inférence, puis transfert/versionnement des artefacts.
+
+Le fichier du modèle obtenu est ensuite chargé par le backend FastAPI. Le serveur charge le modèle disponible, puis l'utilise pour analyser les images envoyées par les utilisateurs.
+
+
+
+Git et DVC sont complémentaires : **Git versionne le code et les pointeurs DVC ; DVC gère les versions des données et des artefacts volumineux.**
+
+## API et fonctionnement d'une prédiction
+
+Le frontend communique avec le backend FastAPI. Lorsqu'un utilisateur sélectionne une image, celle-ci est envoyée à l'endpoint :
+
+```http
+POST /api/predict
+Content-Type: multipart/form-data
 ```
 
-## Travail d'équipe (intégration Git)
+Le fichier est transmis dans le champ `file`. Le backend vérifie l'image, applique les mêmes opérations de prétraitement que celles attendues par le modèle, exécute l'inférence et renvoie notamment :
 
-Le frontend a été réparti entre trois développeurs, chacun sur sa branche et avec
-son compte GitHub, puis intégré par Pull Requests :
+```json
+{
+  "class_name": "Tomato___Late_blight",
+  "confidence": 0.94
+}
+```
 
-- **Dev1 — Marcellin360** : page Accueil et page Maladies
-  (`feature/frontend-accueil-maladies`, commit `98a1e24`, PR #1)
-- **Dev2 — Toussaint272** : page Détection (dropzone, aperçu, hook d'upload, service API)
-  (`feature/frontend-detection`, commit `b525d1e`, PR #2)
-- **Dev3 — Lionnel-anthonioh** : intégration — fusion des PR #1 et #2 dans
-  `integration/frontend` (merges `599abf7`, `6d5e55c`), fusion de `main`
-  (backend et modèles) dans l'intégration (commit `5bcd2c1`), tests finaux,
-  puis PR finale #3 vers `main`.
+`confidence` représente le score de confiance associé à la classe prédite (entre 0 et 1). Il ne doit pas être interprété comme une garantie de diagnostic exact.
+
+## Déploiement sur Render : comprendre le premier chargement
+
+L'application est accessible à l'adresse suivante :
+
+**https://ia-detection-maladies-tomate.onrender.com/**
+
+Le déploiement sur Render permet de rendre le service accessible publiquement sans héberger le serveur sur un ordinateur personnel.
+
+Si le service backend utilise une **instance gratuite Render**, il peut être mis en veille après **15 minutes sans requête entrante**. Lorsqu'un visiteur revient après cette période, Render doit redémarrer le service. Le réveil prend généralement **environ une minute** ; le premier accès peut donc sembler lent ou afficher temporairement une page de chargement.
+
+Une fois le service réveillé, les requêtes suivantes sont normalement plus rapides tant qu'il reste actif. Après une nouvelle période d'inactivité, le même délai de réveil peut se reproduire. Ce comportement est une limitation de l'offre gratuite Render, et non nécessairement une erreur de l'application.
+
+
+## Tests et intégration continue
+
+Le frontend contient des tests avec **Vitest** pour vérifier notamment les types d'images acceptés. ESLint permet de contrôler certaines erreurs et incohérences du code.
+
+Les workflows **GitHub Actions** peuvent automatiser les étapes de vérification à chaque modification du dépôt : installation des dépendances, lint, tests et build. Selon la configuration du workflow et du service Render, un changement poussé sur GitHub peut également déclencher un nouveau déploiement.
+
+## Utilisation
+
+1. Ouvrir [l'application](https://ia-detection-maladies-tomate.onrender.com/).
+2. Si le service vient de sortir de veille, patienter pendant son démarrage.
+3. Sélectionner une photo nette d'une feuille de tomate.
+4. Lancer l'analyse et consulter la classe prédite ainsi que le score de confiance.
+
+## Limites connues
+
+- Les prédictions sont limitées aux classes apprises par le modèle.
+- Une image floue, mal éclairée, éloignée ou contenant plusieurs feuilles peut réduire la fiabilité.
+- Les performances sur des photos prises dans des conditions réelles peuvent différer des résultats obtenus sur le dataset d'entraînement.
+- L'hébergement gratuit Render peut entraîner un délai de démarrage après une période d'inactivité.
+
+---
+
+Projet académique de détection des maladies des feuilles de tomate par intelligence artificielle.
