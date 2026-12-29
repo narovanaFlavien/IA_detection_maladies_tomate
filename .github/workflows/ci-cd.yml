@@ -1,0 +1,35 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# env:
+#   IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  backend-tests:
+    name: Tests backend (pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      # torch n'est pas nécessaire : le modèle est simulé dans conftest.py
+      - name: Installer les dépendances
+        run: pip install "fastapi[standard]" pillow pytest httpx
+
+      - name: Lancer pytest
+        run: pytest -v
