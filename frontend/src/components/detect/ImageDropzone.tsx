@@ -1,3 +1,4 @@
+
 import { useCallback, useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
 import { ACCEPTED_IMAGE_TYPES } from "../../types/prediction";
@@ -5,9 +6,13 @@ import { Button } from "../ui/Button";
 
 interface ImageDropzoneProps {
   onFileSelected: (file: File) => void;
+  onExampleDropped: (image: string) => void;
 }
 
-export function ImageDropzone({ onFileSelected }: ImageDropzoneProps) {
+export function ImageDropzone({
+  onFileSelected,
+  onExampleDropped,
+}: ImageDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragActive, setIsDragActive] = useState(false);
 
@@ -38,6 +43,18 @@ export function ImageDropzone({ onFileSelected }: ImageDropzoneProps) {
       onDrop={(event) => {
         event.preventDefault();
         setIsDragActive(false);
+
+        // Vérifier si le fichier provient de notre galerie.
+        const exampleImage = event.dataTransfer.getData(
+          "application/x-plant-leaf-example",
+        );
+
+        if (exampleImage) {
+          onExampleDropped(exampleImage);
+          return;
+        }
+
+        // Sinon, traiter un fichier classique.
         handleFiles(event.dataTransfer.files);
       }}
       className={[
