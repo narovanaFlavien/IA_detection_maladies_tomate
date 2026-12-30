@@ -1,6 +1,6 @@
-
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useImageUpload } from "../hooks/useImageUpload";
+import { useDetectionHistory } from "../hooks/useDetectionHistory";
 import { ImageDropzone } from "../components/detect/ImageDropzone";
 import { ExampleLeafGallery } from "../components/detect/ExampleLeafGallery";
 import { ImagePreview } from "../components/detect/ImagePreview";
@@ -19,6 +19,28 @@ export function DetectPage() {
     analyze,
     reset,
   } = useImageUpload();
+
+  const { addDetection } = useDetectionHistory();
+
+  // Enregistre chaque détection réussie une seule fois dans
+  // l'historique local (stockage du navigateur uniquement,
+  // aucun envoi supplémentaire au backend).
+  const recordedSignatureRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (status !== "success" || !result || !file) {
+      return;
+    }
+
+    const signature = `${file.name}|${result.class_name}|${result.confidence}`;
+
+    if (recordedSignatureRef.current === signature) {
+      return;
+    }
+
+    recordedSignatureRef.current = signature;
+    addDetection(file.name, result);
+  }, [status, result, file, addDetection]);
 
   // Charge une image locale et la transforme en véritable File.
   const selectExample = useCallback(

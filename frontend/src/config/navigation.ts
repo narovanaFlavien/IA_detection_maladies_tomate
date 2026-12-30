@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Home, Leaf, ScanLine } from "lucide-react";
+import { History, Home, Leaf, ScanLine } from "lucide-react";
 
 export interface NavItem {
   to: string;
@@ -13,4 +13,5 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Accueil", icon: Home, end: true },
   { to: "/detecter", label: "Détecter une maladie", icon: ScanLine },
   { to: "/maladies", label: "Maladies", icon: Leaf },
+  { to: "/historique", label: "Historique", icon: History },
 ];
