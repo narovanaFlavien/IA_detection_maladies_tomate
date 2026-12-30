@@ -1,6 +1,7 @@
 import copy
 import json
 import random
+from datetime import datetime
 
 import numpy as np
 import torch
@@ -23,7 +24,9 @@ from config import (
     MODEL_FILENAME,
     CLASS_NAMES_FILENAME,
     FIGURES_DIR,
-    IMAGE_SIZE
+    IMAGE_SIZE,
+    OUTPUT_DIR,
+    MODEL_INFO_FILENAME
 )
 
 from data import (
@@ -191,6 +194,43 @@ def validate(
 
 
 # ============================================================
+# SAUVEGARDE DES RESULTATS EN JSON
+# ============================================================
+
+def to_json_compatible(value):
+    """
+    Convertit les types NumPy (tableaux, int64, float32...)
+    en types Python, que json ne sait pas écrire sinon.
+    """
+    if isinstance(value, (np.ndarray, np.generic)):
+        return value.tolist()
+
+    raise TypeError(
+        f"Type non sérialisable en JSON : {type(value).__name__}"
+    )
+
+
+def save_model_info(model_info):
+    """
+    Écrit les informations du modèle et les résultats
+    d'évaluation dans outputs/, sans écraser les
+    fichiers des entraînements précédents.
+    """
+    info_path = unique_destination(OUTPUT_DIR, MODEL_INFO_FILENAME)
+
+    with open(info_path, "w", encoding="utf-8") as file:
+        json.dump(
+            model_info,
+            file,
+            ensure_ascii=False,
+            indent=4,
+            default=to_json_compatible
+        )
+
+    return info_path
+
+
+# ============================================================
 # MAIN
 # ============================================================
 
@@ -290,6 +330,7 @@ def main():
         }
 
         best_val_f1_score = 0.0
+        best_epoch = None
 
         best_model_weights = copy.deepcopy(
             model.state_dict()
@@ -375,6 +416,7 @@ def main():
             if val_metrics["f1_score"] > best_val_f1_score:
 
                 best_val_f1_score = val_metrics["f1_score"]
+                best_epoch = epoch + 1
 
                 best_model_weights = copy.deepcopy(
                     model.state_dict()
@@ -422,6 +464,57 @@ def main():
             device=device,
             class_names=classes,
             output_path=FIGURES_DIR
+        )
+
+        # ==========================================
+        # SAUVEGARDE JSON (outputs/)
+        # ==========================================
+        # Faite avant les envois vers MLflow : le fichier
+        # existe même si l'un d'eux échoue.
+
+        info_path = save_model_info({
+            "created_at": datetime.now().astimezone().isoformat(
+                timespec="seconds"
+            ),
+            "mlflow_run_id": mlflow.active_run().info.run_id,
+            "model": {
+                "name": MODEL_NAME,
+                "file": model_path.name,
+                "num_classes": num_classes,
+                "class_names": classes,
+                "image_size": IMAGE_SIZE
+            },
+            "training": {
+                "epochs": NUM_EPOCHS,
+                "batch_size": BATCH_SIZE,
+                "learning_rate": LEARNING_RATE,
+                "optimizer": OPTIMIZER_NAME,
+                "seed": SEED,
+                "device": str(device),
+                "best_epoch": best_epoch,
+                "best_val_f1_score": best_val_f1_score,
+                "history": history
+            },
+            "dataset_size": {
+                "train": len(train_dataset),
+                "val": len(val_dataset),
+                "test": len(test_dataset)
+            },
+            # Retour complet de evaluate_model()
+            "evaluation": {
+                **evaluation,
+                # Une ligne par élément, pour rester lisible
+                "report": evaluation["report"].splitlines()
+            }
+        })
+
+        print(
+            "Informations du modèle sauvegardées :",
+            info_path
+        )
+
+        mlflow.log_artifact(
+            str(info_path)
         )
 
         # ==========================================
