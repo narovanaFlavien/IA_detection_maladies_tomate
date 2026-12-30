@@ -1,10 +1,10 @@
-# Détection des maladies de la tomate par intelligence artificielle
+# Détection des maladies de la tomate par intelligence artificielle: Groupe 13
 
 Application web permettant d'envoyer une photo d'une feuille de tomate afin d'obtenir une prédiction de la maladie détectée par un modèle de deep learning, accompagnée d'un score de confiance.
 
 **Application en ligne :** https://ia-detection-maladies-tomate.onrender.com/
 
-## Membres
+## Membres du groupe 13
 
 - **1511 HF** RANDRIANANDRASANA Charles Marcellin
 - **1608 HF** RAHERIMAMONJY Doré Anthonio
