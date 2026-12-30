@@ -15,7 +15,7 @@ const EXAMPLES: LeafExample[] = [
     id: "healthy",
     name: "Tomate saine",
     description: "Feuille sans symptôme apparent",
-    image: "/images/examples/tomato-healthy.png",
+    image: "/images/examples/Tomato-healthy.webp",
     fileName: "tomato-healthy.png",
     tone: "healthy",
   },
@@ -23,7 +23,7 @@ const EXAMPLES: LeafExample[] = [
     id: "early-blight",
     name: "Early Blight",
     description: "Alternariose",
-    image: "/images/examples/tomato-early-blight.png",
+    image: "/images/examples/Tomato-early-blight.webp",
     fileName: "tomato-early-blight.png",
     tone: "early",
   },
@@ -31,7 +31,7 @@ const EXAMPLES: LeafExample[] = [
     id: "late-blight",
     name: "Late Blight",
     description: "Mildiou",
-    image: "/images/examples/tomato-late-blight.png",
+    image: "/images/examples/Tomato-late-blight.jpg",
     fileName: "tomato-late-blight.png",
     tone: "late",
   },
@@ -85,7 +85,7 @@ export function ExampleLeafGallery({
             aria-label={`Tester le modèle avec l'exemple ${example.name}`}
             title="Cliquer ou glisser cette image vers la zone de téléversement"
           >
-            <div className="aspect-[16/10] overflow-hidden bg-parchment-100">
+            <div className="aspect-16/10 overflow-hidden bg-parchment-100">
               <img
                 src={example.image}
                 alt={`Exemple de feuille de tomate : ${example.name}`}

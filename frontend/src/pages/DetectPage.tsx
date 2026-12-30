@@ -50,16 +50,16 @@ export function DetectPage() {
     (image: string) => {
       const examples = [
         {
-          image: "/images/examples/tomato-healthy.png",
-          name: "tomato-healthy.png",
+          image: "/images/examples/Tomato-healthy.webp",
+          name: "Tomato-healthy.webp",
         },
         {
-          image: "/images/examples/tomato-early-blight.png",
-          name: "tomato-early-blight.png",
+          image: "/images/examples/Tomato-early-blight.webp",
+          name: "Tomato-early-blight.webp",
         },
         {
-          image: "/images/examples/tomato-late-blight.png",
-          name: "tomato-late-blight.png",
+          image: "/images/examples/Tomato-late-blight.jpg",
+          name: "Tomato-late-blight.jpg",
         },
       ];
 
