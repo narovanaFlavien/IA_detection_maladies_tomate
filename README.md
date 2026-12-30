@@ -47,7 +47,35 @@ Le processus général est le suivant :
 
 Le fichier du modèle obtenu est ensuite chargé par le backend FastAPI. Le serveur charge le modèle disponible, puis l'utilise pour analyser les images envoyées par les utilisateurs.
 
+## Modèle et résultats
 
+Le modèle retenu est **EfficientNet-B0**, adapté à une classification en trois classes. Les images sont redimensionnées en **224 × 224 pixels**.
+
+| Paramètre | Valeur |
+|---|---:|
+| Fichier du modèle | `efficientnet_b0_v1_2.pt` |
+| Époques | 10 |
+| Meilleure époque (F1 validation) | 9 |
+| Optimiseur | Adam |
+| Learning rate | 0,001 |
+| Batch size | 32 |
+| Images d'entraînement | 2 075 |
+| Images de validation | 444 |
+| Images de test | 448 |
+
+**Classes prédites :** `Tomato_Early_Blight`, `Tomato_Healthy` et `Tomato_Late_Blight`.
+
+Résultats obtenus sur l'ensemble de test :
+
+| Métrique | Résultat |
+|---|---:|
+| Accuracy | **94,20 %** |
+| Precision | **94,22 %** |
+| Recall | **94,20 %** |
+| F1-score | **94,20 %** |
+
+La matrice de confusion est enregistrée dans `outputs/figures/confusion_matrix.png`.
+![Matrice de confusion](outputs/figures/confusion_matrix.png)
 
 Git et DVC sont complémentaires : **Git versionne le code et les pointeurs DVC ; DVC gère les versions des données et des artefacts volumineux.**
 
