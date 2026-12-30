@@ -58,7 +58,7 @@ export function ImageDropzone({
         handleFiles(event.dataTransfer.files);
       }}
       className={[
-        "flex cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed px-6 py-16 text-center transition-colors",
+        "flex cursor-pointer flex-col h-full items-center justify-center gap-4 rounded-2xl border-2 border-dashed px-6 py-16 text-center transition-colors",
         isDragActive
           ? "border-moss-500 bg-parchment-100"
           : "border-line bg-white hover:border-moss-500/60 hover:bg-parchment-100/60",

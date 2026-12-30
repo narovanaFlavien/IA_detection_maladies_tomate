@@ -73,7 +73,7 @@ export function DetectPage() {
   );
 
   return (
-    <div className="max-w-4xl">
+    <div className="">
       <h1 className="font-display text-2xl font-medium text-ink-900">
         Détecter une maladie
       </h1>
@@ -83,44 +83,53 @@ export function DetectPage() {
         prédiction, ou utilisez l'un de nos exemples pour tester le modèle.
       </p>
 
-      <div className="mt-8 space-y-5">
-        {!previewUrl && (
-          <>
-            <ImageDropzone
-              onFileSelected={selectFile}
-              onExampleDropped={selectDroppedExample}
-            />
+      <div className="mt-8 space-y-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+            {!previewUrl && (
+            <>
+              <ImageDropzone
+                onFileSelected={selectFile}
+                onExampleDropped={selectDroppedExample}
+              />
 
+              
+            </>
+          )}
+
+          {previewUrl && file && (
+            <ImagePreview
+              previewUrl={previewUrl}
+              fileName={file.name}
+              isAnalyzing={status === "loading"}
+              onAnalyze={analyze}
+              onReset={reset}
+            />
+          )}
+        </div>
+        <div>
+          {!previewUrl && (
             <ExampleLeafGallery
-              onSelectExample={(image, fileName) => {
-                void selectExample(image, fileName);
-              }}
+                onSelectExample={(image, fileName) => {
+                  void selectExample(image, fileName);
+                }}
+              />
+          )}
+          
+            {status === "loading" && <LoadingState />}
+
+          {status === "error" && errorMessage && (
+            <ErrorState message={errorMessage} />
+          )}
+
+          {status === "success" && result && (
+            <PredictionResult
+              diseaseClass={result.class_name}
+              confidence={result.confidence}
             />
-          </>
-        )}
+          )}
+        </div>
 
-        {previewUrl && file && (
-          <ImagePreview
-            previewUrl={previewUrl}
-            fileName={file.name}
-            isAnalyzing={status === "loading"}
-            onAnalyze={analyze}
-            onReset={reset}
-          />
-        )}
-
-        {status === "loading" && <LoadingState />}
-
-        {status === "error" && errorMessage && (
-          <ErrorState message={errorMessage} />
-        )}
-
-        {status === "success" && result && (
-          <PredictionResult
-            diseaseClass={result.class_name}
-            confidence={result.confidence}
-          />
-        )}
+       
       </div>
     </div>
   );
