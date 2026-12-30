@@ -1,6 +1,8 @@
-// Dev2 (Toussaint272) : reprise et vérification — page Détection
+
+import { useCallback } from "react";
 import { useImageUpload } from "../hooks/useImageUpload";
 import { ImageDropzone } from "../components/detect/ImageDropzone";
+import { ExampleLeafGallery } from "../components/detect/ExampleLeafGallery";
 import { ImagePreview } from "../components/detect/ImagePreview";
 import { LoadingState } from "../components/detect/LoadingState";
 import { ErrorState } from "../components/detect/ErrorState";
@@ -18,18 +20,84 @@ export function DetectPage() {
     reset,
   } = useImageUpload();
 
+  // Charge une image locale et la transforme en véritable File.
+  const selectExample = useCallback(
+    async (image: string, fileName: string) => {
+      try {
+        const response = await fetch(image);
+
+        if (!response.ok) {
+          throw new Error(`Impossible de charger : ${image}`);
+        }
+
+        const blob = await response.blob();
+
+        const exampleFile = new File([blob], fileName, {
+          type: blob.type || "image/png",
+          lastModified: Date.now(),
+        });
+
+        selectFile(exampleFile);
+      } catch (error) {
+        console.error("Erreur de chargement de l'exemple :", error);
+      }
+    },
+    [selectFile],
+  );
+
+  // Accepte uniquement les chemins des trois exemples locaux.
+  const selectDroppedExample = useCallback(
+    (image: string) => {
+      const examples = [
+        {
+          image: "/images/examples/tomato-healthy.png",
+          name: "tomato-healthy.png",
+        },
+        {
+          image: "/images/examples/tomato-early-blight.png",
+          name: "tomato-early-blight.png",
+        },
+        {
+          image: "/images/examples/tomato-late-blight.png",
+          name: "tomato-late-blight.png",
+        },
+      ];
+
+      const example = examples.find((item) => item.image === image);
+
+      if (example) {
+        void selectExample(example.image, example.name);
+      }
+    },
+    [selectExample],
+  );
+
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-4xl">
       <h1 className="font-display text-2xl font-medium text-ink-900">
         Détecter une maladie
       </h1>
+
       <p className="mt-2 text-ink-600">
-        Déposez une photo nette d'une feuille abîmée pour obtenir un
-        diagnostic.
+        Déposez une photo nette d'une feuille de tomate pour obtenir une
+        prédiction, ou utilisez l'un de nos exemples pour tester le modèle.
       </p>
 
-      <div className="mt-8 space-y-4">
-        {!previewUrl && <ImageDropzone onFileSelected={selectFile} />}
+      <div className="mt-8 space-y-5">
+        {!previewUrl && (
+          <>
+            <ImageDropzone
+              onFileSelected={selectFile}
+              onExampleDropped={selectDroppedExample}
+            />
+
+            <ExampleLeafGallery
+              onSelectExample={(image, fileName) => {
+                void selectExample(image, fileName);
+              }}
+            />
+          </>
+        )}
 
         {previewUrl && file && (
           <ImagePreview
