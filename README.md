@@ -4,6 +4,16 @@ Application web permettant d'envoyer une photo d'une feuille de tomate afin d'ob
 
 **Application en ligne :** https://ia-detection-maladies-tomate.onrender.com/
 
+## Membres
+
+- **1511 HF** RANDRIANANDRASANA Charles Marcellin
+- **1608 HF** RAHERIMAMONJY Doré Anthonio
+- **1662 HF** RATOLOJANAHARY Toussaint Toky
+- **1669 HF** RANDRIAMAMONJISOA Narovana Flavien
+- **1674 HF** RABENDRAINY Nirina Gilbertin
+- **1679 HF** RAKOTONANDRIANINA Charles Patrick
+
+
 ## Pipeline
 
 ![pipiline](pipeline.png)
